@@ -1,0 +1,65 @@
+# One-click Render Blueprint for Krikbuzz Live (Backend ASGI + Postgres + Redis)
+# Note: Free-tier Render Postgres expires after 30 days; for uptime past 30 days
+# (e.g., through Jan 31), you can alternatively swap DATABASE_URL to a free Neon
+# or Supabase Postgres URL. See README.md for step-by-step instructions.
+
+databases:
+  - name: krikbuzz-postgres
+    plan: free
+    databaseName: krikbuzz
+    user: krikbuzz
+
+services:
+  - type: redis
+    name: krikbuzz-redis
+    plan: free
+    ipAllowList: [] # Internal Render private network only
+
+  - type: web
+    name: krikbuzz-api
+    runtime: docker
+    plan: free
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "false"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: krikbuzz-postgres
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: krikbuzz-redis
+          property: connectionString
+      - key: ALLOWED_HOSTS
+        value: ".onrender.com,localhost,127.0.0.1"
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false # Set to https://your-app.vercel.app
+      - key: CSRF_TRUSTED_ORIGINS
+        sync: false # Set to https://your-app.vercel.app
+      - key: RUN_SIMULATOR
+        value: "true"
+      - key: RUN_SIMULATOR_PROCESS
+        value: "false" # Runs inside Daphne daemon thread (lowest memory for free tier)
+      - key: SIMULATOR_INTERVAL_SECONDS
+        value: "2.5"
+      - key: SEED_ADMIN_EMAIL
+        value: "admin@krikbuzz.live"
+      - key: SEED_ADMIN_PASSWORD
+        sync: false # Override with strong password in Render dashboard
+      - key: SEED_FAN_EMAIL
+        value: "fan@krikbuzz.live"
+      - key: SEED_FAN_PASSWORD
+        sync: false
+      - key: LLM_PROVIDER
+        value: "none" # Set to "openai" or "gemini" and add corresponding API key
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
