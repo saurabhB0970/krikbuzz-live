@@ -9,22 +9,35 @@ import type {
   User,
 } from "./types";
 
-const ENV_API_BASE = (import.meta.env.VITE_API_BASE_URL || "").trim().replace(/\/+$/, "");
+const DEFAULT_API_BASE = "https://krikbuzz-api-0hqz.onrender.com";
+const DEFAULT_WS_BASE = "wss://krikbuzz-api-0hqz.onrender.com";
+
+const ENV_API_BASE = (
+  import.meta.env.VITE_API_BASE_URL ||
+  import.meta.env.VITE_API_URL ||
+  DEFAULT_API_BASE
+)
+  .trim()
+  .replace(/\/+$/, "");
 
 export function getApiBase(): string {
-  // If explicitly configured (production Vercel -> Render), use it.
-  // Otherwise use relative path (works with Vite dev proxy and same-origin deployments).
   return ENV_API_BASE;
 }
 
 export function getWsBase(): string {
-  const envWs = (import.meta.env.VITE_WS_BASE_URL || "").trim().replace(/\/+$/, "");
+  const envWs = (
+    import.meta.env.VITE_WS_BASE_URL ||
+    import.meta.env.VITE_WS_URL ||
+    ""
+  )
+    .trim()
+    .replace(/\/+$/, "")
+    .replace(/\/ws$/i, "");
   if (envWs) return envWs;
   if (ENV_API_BASE) {
     return ENV_API_BASE.replace(/^http:/i, "ws:").replace(/^https:/i, "wss:");
   }
-  const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
-  return `${proto}//${window.location.host}`;
+  return DEFAULT_WS_BASE;
 }
 
 export class ApiError extends Error {
