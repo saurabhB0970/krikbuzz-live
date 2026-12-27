@@ -113,7 +113,7 @@ See [`.env.example`](./.env.example) for the full list (zero real secrets).
 ### Step 1: Push to GitHub
 
 ```bash
-git remote add origin https://github.com/<your-username>/krikbuzz-live.git
+git remote add origin https://github.com/saurabhB0970/krikbuzz-live.git
 git branch -M main
 git push -u origin main
 ```
@@ -139,9 +139,9 @@ git push -u origin main
 2. Set **Root Directory** to `frontend`.
 3. Confirm Framework Preset is **Vite**, Build Command is `npm run build`, Output Directory is `dist`.
 4. Add Environment Variables:
-   - `VITE_API_BASE_URL` = `https://<your-render-app>.onrender.com`
-   - `VITE_WS_BASE_URL` = `wss://<your-render-app>.onrender.com`
-5. Click **Deploy**. Copy your production URL (e.g. `https://krikbuzz-live.vercel.app`).
+   - `VITE_API_BASE_URL` = `[https://krikbuzz-api-0hqz.onrender.com](https://krikbuzz-api-0hqz.onrender.com)`
+   - `VITE_WS_BASE_URL` = `wss://krikbuzz-api-0hqz.onrender.com`
+5. Click **Deploy**. Copy your production URL (e.g. `[https://krikbuzz-live.vercel.app](https://krikbuzz-live-mu-lemon.vercel.app/)`).
 
 ### Step 4: Finalize CORS / CSRF on Render
 
